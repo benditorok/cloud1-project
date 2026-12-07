@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="See how busy campus study spots are and share an anonymous update.">
+    <title>Campus Pulse · Study spots</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script defer src="/app.js"></script>
+</head>
+<body>
+    <header class="masthead">
+        <div class="wrap masthead-inner">
+            <p class="wordmark"><span class="mark" aria-hidden="true"></span>Campus Pulse</p>
+            <button type="button" class="live-button" id="toggle-updates" aria-pressed="true" hidden>
+                <span class="live-dot" aria-hidden="true"></span>Live updates
+            </button>
+        </div>
+    </header>
+
+    <main class="wrap">
+        <div class="intro">
+            <h1>Find a study spot.</h1>
+            <p>Check how busy each space was when someone last stopped by.</p>
+        </div>
+
+        <div class="dashboard">
+            <section>
+                <h2>Study spots</h2>
+                <p id="board-message" role="status">Loading study spots…</p>
+                <ul class="spots" id="spots" role="list" hidden></ul>
+            </section>
+
+            <section class="report-panel">
+                <h2>Report occupancy</h2>
+                <p class="hint">Share what you see to help the next person find a seat.</p>
+                <form id="report" action="/api/reports" method="post" hidden>
+                    <label class="field-label" for="spot-id">Study spot</label>
+                    <select id="spot-id" name="spot_id" required>
+                        <option value="">Choose a spot</option>
+                    </select>
+
+                    <fieldset>
+                        <legend class="field-label">How busy is it?</legend>
+                        <div class="choices">
+                            <label><input type="radio" name="status" value="quiet" required>Quiet</label>
+                            <label><input type="radio" name="status" value="some-seats" required>Some seats</label>
+                            <label><input type="radio" name="status" value="full" required>Full</label>
+                        </div>
+                    </fieldset>
+
+                    <button class="submit" type="submit">Send report</button>
+                    <p class="feedback" id="form-message" role="status"></p>
+                </form>
+                <noscript>Enable JavaScript to view and submit reports.</noscript>
+            </section>
+        </div>
+    </main>
+
+    <footer class="wrap">
+        <dl class="connection" aria-label="Board connection">
+            <div><dt>Board</dt><dd id="connection-state">Waiting for API</dd></div>
+            <div><dt>Last API task</dt><dd><code id="replica">—</code></dd></div>
+            <div><dt>Last refresh</dt><dd><time id="last-refresh">—</time></dd></div>
+            <div><dt>Missed refreshes</dt><dd id="failed-refreshes">0</dd></div>
+        </dl>
+    </footer>
+
+    <template id="spot-template">
+        <li class="spot">
+            <h3></h3>
+            <p class="location"></p>
+            <p class="occupancy"></p>
+            <p class="report-time" hidden>Reported <time></time></p>
+        </li>
+    </template>
+</body>
+</html>

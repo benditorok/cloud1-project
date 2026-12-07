@@ -1,0 +1,97 @@
+version: "3.8"
+
+services:
+  web:
+    image: ${IMAGE_PREFIX:?set IMAGE_PREFIX}-web:${IMAGE_TAG:?set IMAGE_TAG}
+    networks:
+      - edge
+      - app
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/healthz"]
+      interval: 5s
+      timeout: 2s
+      retries: 3
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: any
+        delay: 1s
+
+  api:
+    image: ${IMAGE_PREFIX:?set IMAGE_PREFIX}-api:${IMAGE_TAG:?set IMAGE_TAG}
+    hostname: "{{.Task.ID}}"
+    networks:
+      - app
+      - data
+    secrets:
+      - db_app_password
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=1).close()"]
+      interval: 3s
+      timeout: 2s
+      start_period: 10s
+      retries: 3
+    deploy:
+      replicas: 2
+      endpoint_mode: vip
+      restart_policy:
+        condition: any
+        delay: 1s
+      update_config:
+        parallelism: 1
+        order: start-first
+
+  postgres:
+    image: postgres:17.12-bookworm
+    environment:
+      POSTGRES_DB: campus_pulse
+      POSTGRES_USER: campus_owner
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_owner_password
+    networks:
+      - data
+    configs:
+      - source: init_db_v1
+        target: /docker-entrypoint-initdb.d/10-init.sql
+    secrets:
+      - db_owner_password
+      - db_app_password
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "campus_owner", "-d", "campus_pulse"]
+      interval: 5s
+      timeout: 2s
+      start_period: 20s
+      retries: 5
+    deploy:
+      replicas: 1
+      placement:
+        constraints:
+          - node.id == ${DB_NODE_ID:?set DB_NODE_ID}
+      restart_policy:
+        condition: any
+        delay: 1s
+
+networks:
+  edge:
+    driver: overlay
+  app:
+    driver: overlay
+  data:
+    driver: overlay
+    internal: true
+
+volumes:
+  postgres_data:
+
+configs:
+  init_db_v1:
+    file: ./db/init.sql
+
+secrets:
+  db_owner_password:
+    external: true
+    name: ${STACK:?set STACK}_db_owner_password
+  db_app_password:
+    external: true
+    name: ${STACK:?set STACK}_db_app_password
