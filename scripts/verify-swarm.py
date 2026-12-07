@@ -25,12 +25,16 @@ def healthy_tasks(service):
 
 def wait_for(description, check):
     end = time.monotonic() + 120
+    last_error = None
     while time.monotonic() < end:
-        value = check()
-        if value:
-            return value
+        try:
+            value = check()
+            if value:
+                return value
+        except (URLError, TimeoutError) as error:
+            last_error = error
         time.sleep(0.5)
-    raise RuntimeError(f"Timed out waiting for {description}")
+    raise RuntimeError(f"Timed out waiting for {description}") from last_error
 
 
 def get_json(url, payload=None):
@@ -48,11 +52,8 @@ def main(stack, url):
     db = f"{stack}_postgres"
     url = url.rstrip("/")
 
-    def board_if_available():
-        try:
-            return get_json(f"{url}/api/spots")
-        except (URLError, TimeoutError):
-            return None
+    def get_board():
+        return get_json(f"{url}/api/spots")
 
     def tasks_at_count(service, count):
         tasks = healthy_tasks(service)
@@ -62,7 +63,7 @@ def main(stack, url):
     if original_count < 2:
         raise RuntimeError("The recovery demo needs at least two API replicas.")
     wait_for("healthy API replicas", lambda: tasks_at_count(api, original_count))
-    board = wait_for("the study board", board_if_available)
+    board = wait_for(f"the study board at {url}", get_board)
     with urlopen(f"{url}/", timeout=7) as response:
         if b"Campus Pulse" not in response.read():
             raise RuntimeError("The frontend did not return the Campus Pulse page.")
@@ -93,10 +94,9 @@ def main(stack, url):
 
         def verify_replacement():
             nonlocal missed
-            sample = board_if_available()
-            if sample:
-                seen.add(sample["replica"])
-            else:
+            try:
+                seen.add(get_board()["replica"])
+            except (URLError, TimeoutError):
                 missed += 1
             current = tasks_at_count(api, new_count)
             if current and killed_task not in current:
@@ -112,7 +112,7 @@ def main(stack, url):
         old_database = wait_for("exactly one healthy database", lambda: tasks_at_count(db, 1))
         docker("service", "update", "--detach", "--force", db)
         wait_for("a replacement database task", lambda: set(healthy_tasks(db)) - set(old_database))
-        wait_for("the board after replacing PostgreSQL", board_if_available)
+        wait_for("the board after replacing PostgreSQL", get_board)
         read_report()
         print("Persistence passed: the replacement PostgreSQL task served the same report timestamp", flush=True)
     finally:

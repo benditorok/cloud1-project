@@ -18,9 +18,11 @@ jobs:
           persist-credentials: false
       - name: Deploy and verify on a single-node Swarm
         run: |
-          make swarm-init ADVERTISE_ADDR=127.0.0.1
+          manager_ip=$(ip -j -4 route get 1.1.1.1 | python3 -c 'import json, sys; print(json.load(sys.stdin)[0]["prefsrc"])')
+          make swarm-init ADVERTISE_ADDR="$manager_ip"
+          printf 'SWARM_URL=http://%s:8080\n' "$manager_ip" >> "$GITHUB_ENV"
           make local
-          make verify
+          make verify URL="http://$manager_ip:8080"
       - name: Show Swarm diagnostics
         if: failure()
         run: |
@@ -28,6 +30,12 @@ jobs:
           for service in web api postgres; do
             docker service logs --tail 60 "campus_${service}" || true
           done
+          curl --noproxy '*' -v --max-time 5 "${SWARM_URL:-http://127.0.0.1:8080}/api/spots" || true
+          curl --noproxy '*' -v --max-time 5 http://127.0.0.1:8080/api/spots || true
+          web=$(docker ps -q --filter label=com.docker.swarm.service.name=campus_web | head -n 1)
+          if [[ -n "$web" ]]; then
+            docker exec "$web" wget -T 5 -S -O - http://127.0.0.1:8080/api/spots || true
+          fi
 
   publish:
     needs: swarm

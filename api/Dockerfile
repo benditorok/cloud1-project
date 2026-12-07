@@ -10,4 +10,4 @@ COPY app.py ./
 
 USER 10001:10001
 EXPOSE 8000
-CMD ["/app/.venv/bin/gunicorn", "--bind=0.0.0.0:8000", "--threads=4", "--timeout=15", "--access-logfile=-", "app:app"]
+CMD ["/app/.venv/bin/gunicorn", "--bind=0.0.0.0:8000", "--threads=4", "--timeout=15", "--no-control-socket", "app:app"]

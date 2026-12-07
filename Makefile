@@ -24,7 +24,7 @@ help:
 
 swarm-init:
 	@if [ "$$(docker info --format '{{.Swarm.LocalNodeState}}')" = inactive ]; then \
-	  docker swarm init $(if $(ADVERTISE_ADDR),--advertise-addr "$(ADVERTISE_ADDR)"); \
+	  docker swarm init $(if $(ADVERTISE_ADDR),--advertise-addr "$(ADVERTISE_ADDR)") >/dev/null; \
 	fi
 	@docker node inspect self --format 'Swarm manager: {{.ID}}'
 
