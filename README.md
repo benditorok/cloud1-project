@@ -29,6 +29,21 @@ The web service is published on port `8080` by default. Set `WEB_PORT` to change
 
 For Python development, run `mise install` and `mise exec -- uv sync --locked --project api`.
 
+### Temporary Docker access on Linux
+
+Grant your user access to the Docker socket and verify it with `docker info`.
+
+```sh
+sudo setfacl -m "u:$(id -un):rw" /var/run/docker.sock
+docker info
+```
+
+Revoke access when finished. The grant gives processes running as your user root-equivalent Docker access until you revoke it or the socket is recreated.
+
+```sh
+sudo setfacl -x "u:$(id -un)" /var/run/docker.sock
+```
+
 ## Deploy from GHCR
 
 GitHub Actions verifies the stack on a single-node Swarm, then publishes `-web` and `-api` images for Linux amd64 and arm64 on the default branch and `v*` tags. Run `make swarm-init` if needed and select an image tag from a successful run.
