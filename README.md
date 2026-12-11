@@ -29,7 +29,7 @@ make local
 make status
 ```
 
-The web service is published on port `8080` by default. Set `WEB_PORT` to change it and `ADVERTISE_ADDR` if Swarm needs an explicit manager address.
+Open `http://localhost:38080` on the Swarm host. Set `WEB_PORT` to change the published port and `ADVERTISE_ADDR` if Swarm needs an explicit manager address.
 
 For Python development, run `mise install` and `mise exec -- uv sync --locked --project api`.
 
@@ -59,7 +59,7 @@ export IMAGE_TAG=sha-PUBLISHED_COMMIT
 
 | Cloudflare connector | Deploy command | Cloudflare origin |
 | --- | --- | --- |
-| Runs on the Swarm host | `make deploy-host` | `http://localhost:8080` or the configured `WEB_PORT` |
+| Runs on the Swarm host | `make deploy-host` | `http://localhost:38080` or the configured `WEB_PORT` |
 | Runs in the stack | `make deploy-public` | `http://web:8080` |
 
 For a stack-managed connector, run `make tunnel-secret TUNNEL_TOKEN_FILE=/path/to/token` before deploying. Keep the token file outside the repository. Add the public hostname in Cloudflare and verify its HTTPS URL from a separate network. On a multi-node Swarm, set `DB_NODE_ID` to the node that holds the database volume.

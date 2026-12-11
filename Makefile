@@ -3,7 +3,7 @@
 STACK ?= campus
 IMAGE_PREFIX ?= campus-pulse
 IMAGE_TAG ?= dev
-WEB_PORT ?= 8080
+WEB_PORT ?= 38080
 URL ?= http://localhost:$(WEB_PORT)
 PYTHON ?= python3
 
