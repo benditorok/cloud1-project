@@ -2,6 +2,8 @@
 
 Campus Pulse is a public study-space occupancy board. Visitors can report **Quiet**, **Some seats**, or **Full**. The board shows each spot’s latest report and the API task that served the last refresh.
 
+[Presentation theory and defense questions (Hungarian PDF)](docs/campus-pulse-elmeleti-hatter.pdf)
+
 ## Architecture
 
 ```mermaid
