@@ -69,16 +69,28 @@ def main(stack, url):
             raise RuntimeError("The frontend did not return the Campus Pulse page.")
 
     spot = board["spots"][0]
-    status = "quiet" if spot["status"] != "quiet" else "full"
-    saved = get_json(f"{url}/api/reports", {"spot_id": spot["id"], "status": status})["report"]
+    earlier, saved = (
+        get_json(f"{url}/api/reports", {"spot_id": spot["id"], "status": status})["report"]
+        for status in ("quiet", "full")
+    )
 
     def read_report():
-        current = next(item for item in get_json(f"{url}/api/spots")["spots"] if item["id"] == spot["id"])
-        if (current["status"], current["reported_at"]) != (saved["status"], saved["reported_at"]):
+        current = next(item for item in get_board()["spots"] if item["id"] == spot["id"])
+        if (current["report_id"], current["status"], current["reported_at"]) != (
+            saved["id"], saved["status"], saved["reported_at"]
+        ):
             raise RuntimeError(f"Saved report changed or went missing: {current}")
 
+        history = get_json(f"{url}/api/spots/{spot['id']}/history")["reports"]
+        expected = [
+            {field: report[field] for field in ("id", "status", "reported_at")}
+            for report in (saved, earlier)
+        ]
+        if history[:2] != expected:
+            raise RuntimeError(f"Reports are missing or out of order: {history[:2]}")
+
     read_report()
-    print(f"Write and read passed for {spot['id']} at {saved['reported_at']}", flush=True)
+    print(f"Write and read passed for {spot['id']} with two reports in history", flush=True)
 
     try:
         new_count = original_count + 1
@@ -114,7 +126,7 @@ def main(stack, url):
         wait_for("a replacement database task", lambda: set(healthy_tasks(db)) - set(old_database))
         wait_for("the board after replacing PostgreSQL", get_board)
         read_report()
-        print("Persistence passed: the replacement PostgreSQL task served the same report timestamp", flush=True)
+        print("Persistence passed: the replacement PostgreSQL task served the same report history", flush=True)
     finally:
         docker("service", "scale", "--detach", f"{api}={original_count}")
         wait_for("the original API replica count", lambda: tasks_at_count(api, original_count))

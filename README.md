@@ -1,6 +1,6 @@
 # Campus Pulse
 
-Campus Pulse is a public study-space occupancy board. Visitors can report **Quiet**, **Some seats**, or **Full**. The board shows each spot’s latest report and the API task that served the last refresh.
+Campus Pulse is a public study-space occupancy board. Visitors can report **Quiet**, **Some seats**, or **Full** and view each spot’s 24-hour history. Reports become stale after one hour. The seat filter shows spots reported **Quiet** or **Some seats** within that hour. The board also shows the API task that served the last refresh.
 
 [Presentation theory and defense questions (Hungarian PDF)](docs/campus-pulse-elmeleti-hatter.pdf)
 
@@ -20,6 +20,8 @@ NGINX proxies `/api/` to the Swarm service VIP, which distributes connections ac
 ## Run from source
 
 Requires Docker with Linux containers, Make, and OpenSSL. `make local` builds and deploys to a single-node Swarm.
+
+The history schema requires a fresh PostgreSQL volume when upgrading from the original single-report schema.
 
 ```sh
 make swarm-init
@@ -64,9 +66,9 @@ For a stack-managed connector, run `make tunnel-secret TUNNEL_TOKEN_FILE=/path/t
 
 ## Demonstrate recovery
 
-1. Submit a report, refresh the board, and confirm its status and timestamp. Use **Live updates** or `make probe URL=https://HOSTNAME` to watch requests during recovery.
+1. Submit two reports for one spot, refresh the board, and confirm that the latest status and both history entries appear. Use **Live updates** or `make probe URL=https://HOSTNAME` to watch requests during recovery.
 2. Run `docker service scale campus_api=3` and use `make status` to check the replica count.
 3. Use `docker ps --filter label=com.docker.swarm.service.name=campus_api` to find an API container, then `docker container kill CONTAINER_ID` to crash it. Compare `docker service ps --no-trunc campus_api` with **Last API task** on the board.
-4. Run `docker service update --force campus_postgres` and confirm the same report and timestamp return. Run `docker service scale campus_api=2` to restore the baseline.
+4. Run `docker service update --force campus_postgres` and confirm the report history returns. Run `docker service scale campus_api=2` to restore the baseline.
 
 `mise exec -- make verify` automates the checks on a single-node Swarm. The demo exercises task recovery on a running node. In-flight requests can fail during replacement, and PostgreSQL is unavailable while its only task restarts. `make down` removes the stack and keeps the database volume.

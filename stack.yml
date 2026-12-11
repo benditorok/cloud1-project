@@ -50,7 +50,7 @@ services:
     networks:
       - data
     configs:
-      - source: init_db_v1
+      - source: init_db_v2
         target: /docker-entrypoint-initdb.d/10-init.sql
     secrets:
       - db_owner_password
@@ -85,7 +85,7 @@ volumes:
   postgres_data:
 
 configs:
-  init_db_v1:
+  init_db_v2:
     file: ./db/init.sql
 
 secrets:

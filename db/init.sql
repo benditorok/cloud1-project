@@ -14,10 +14,13 @@ CREATE TABLE spots (
 );
 
 CREATE TABLE reports (
-    spot_id text PRIMARY KEY REFERENCES spots (id),
+    id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    spot_id text NOT NULL REFERENCES spots (id),
     status text NOT NULL CHECK (status IN ('quiet', 'some-seats', 'full')),
-    reported_at timestamptz NOT NULL
+    reported_at timestamptz NOT NULL DEFAULT clock_timestamp()
 );
+
+CREATE INDEX reports_spot_history ON reports (spot_id, reported_at DESC, id DESC);
 
 INSERT INTO spots (id, name, location, position) VALUES
     ('north-library', 'North Library', 'Main building · Level 2', 1),
@@ -26,7 +29,6 @@ INSERT INTO spots (id, name, location, position) VALUES
     ('quiet-annex', 'Quiet Annex', 'East wing · Level 3', 4);
 
 GRANT SELECT ON spots, reports TO campus_app;
-GRANT INSERT ON reports TO campus_app;
-GRANT UPDATE (status, reported_at) ON reports TO campus_app;
+GRANT INSERT (spot_id, status) ON reports TO campus_app;
 
 COMMIT;

@@ -95,8 +95,27 @@ button { cursor: pointer; }
 h2 { font-size: 1.25rem; letter-spacing: -.025em; }
 .dashboard h2 { margin-block-end: .8rem; }
 
+.seat-filter {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+    width: fit-content;
+    min-height: 3rem;
+    margin-block: -.35rem .65rem;
+    padding: .3rem .7rem;
+    background: var(--surface);
+    border: 1px solid #6a758d;
+    border-radius: .4rem;
+    font-size: .9rem;
+    font-weight: 650;
+    cursor: pointer;
+}
+.seat-filter input { margin: 0; accent-color: var(--action); }
+.filter-message:not(:empty), #board-message:not(:empty) { margin-block-end: .75rem; color: var(--muted); }
+
 .spots {
     display: grid;
+    align-items: start;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: .75rem;
     padding: 0;
@@ -125,6 +144,44 @@ h2 { font-size: 1.25rem; letter-spacing: -.025em; }
 .occupancy[data-status="quiet"] { color: #2c437c; background: #dfe8ff; }
 .occupancy[data-status="some-seats"] { color: #71501f; background: #f8e9ca; }
 .occupancy[data-status="full"] { color: #792c48; background: #f7e1eb; }
+.stale-note { color: #863722; font-weight: 700; }
+
+.history {
+    margin-block-start: .65rem;
+    border-top: 1px solid var(--line);
+    font-size: .85rem;
+}
+.history summary {
+    min-height: 3rem;
+    padding-block: .8rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+.history summary:hover, .history-more:hover { color: var(--action); }
+.history-message:not(:empty) { margin-block-end: .35rem; color: var(--muted); }
+.history-list { margin: 0; padding: 0; list-style: none; }
+.history-entry {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .25rem .5rem;
+    padding-block: .4rem;
+    border-top: 1px solid var(--line);
+}
+.history-entry time { color: var(--muted); }
+.history-entry .occupancy { margin: 0; font-size: .8rem; }
+.history-more {
+    min-height: 3rem;
+    margin-block-start: .35rem;
+    padding: .35rem .55rem;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid #6a758d;
+    border-radius: .4rem;
+    font-weight: 650;
+}
+.history-more[aria-disabled="true"] { cursor: wait; }
 
 .report-panel {
     padding: clamp(1rem, 3vw, 1.5rem);

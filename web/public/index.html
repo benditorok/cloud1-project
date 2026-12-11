@@ -27,7 +27,12 @@
         <div class="dashboard">
             <section>
                 <h2>Study spots</h2>
+                <label class="seat-filter" id="seat-filter" hidden>
+                    <input type="checkbox" id="seats-only" aria-controls="spots">
+                    Seats reported in the past hour
+                </label>
                 <p id="board-message" role="status">Loading study spots…</p>
+                <p id="filter-message" class="filter-message" role="status"></p>
                 <ul class="spots" id="spots" role="list" hidden></ul>
             </section>
 
@@ -71,7 +76,13 @@
             <h3></h3>
             <p class="location"></p>
             <p class="occupancy"></p>
-            <p class="report-time" hidden>Reported <time></time></p>
+            <p class="report-time" hidden>Reported <time></time><span class="stale-note" hidden> · Stale</span></p>
+            <details class="history">
+                <summary>24-hour history</summary>
+                <p class="history-message" role="status"></p>
+                <ol class="history-list" role="list" hidden></ol>
+                <button class="history-more" type="button" hidden>Load earlier reports</button>
+            </details>
         </li>
     </template>
 </body>
